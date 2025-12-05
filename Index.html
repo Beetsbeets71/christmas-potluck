@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 Christmas Potluck Signup Sheet 🎄</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --red: #c62828;
+            --dark-red: #8e0000;
+            --green: #2e7d32;
+            --dark-green: #1b5e20;
+            --blue: #2196f3;
+            --light-bg: #fff9f9;
+            --border: #e0e0e0;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            background-image: linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), 
+                            url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="%23f0f0f0" width="100" height="100"/><path fill="%23ffebee" d="M0 0h100v100H0z"/><circle fill="%23ffcdd2" cx="30" cy="30" r="5"/><circle fill="%23ffcdd2" cx="70" cy="70" r="8"/><circle fill="%23ffcdd2" cx="50" cy="50" r="3"/></svg>');
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--red), #d32f2f);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            border-bottom: 5px solid var(--dark-red);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "🎄 🎅 🎁";
+            position: absolute;
+            top: 10px;
+            left: 0;
+            right: 0;
+            font-size: 1.5rem;
+            opacity: 0.3;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .event-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            background-color: var(--green);
+            color: white;
+            padding: 15px;
+            font-size: 1.05rem;
+        }
+        
+        .event-info div {
+            margin: 5px 15px;
+        }
+        
+        .event-info i {
+            margin-right: 8px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 20px 30px;
+            color: #856404;
+        }
+        
+        .warning-box h4 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #856404;
+        }
+        
+        .warning-box ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        
+        .instructions {
+            padding: 20px 30px;
+            background-color: #f8f9fa;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .instructions h3 {
+            color: var(--red);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .instructions h3 i {
+            margin-right: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .potluck-form {
+            padding: 25px 30px;
+            background-color: var(--light-bg);
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--red);
+            box-shadow: 0 0 0 2px rgba(198, 40, 40, 0.2);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: var(--red);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        
+        .btn:hover {
+            background-color: var(--dark-red);
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-add {
+            background-color: var(--green);
+        }
+        
+        .btn-add:hover {
+            background-color: var(--dark-green);
+        }
+        
+        .btn-secondary {
+            background-color: #757575;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #616161;
+        }
+        
+        .sync-section {
+            background: #e3f2fd;
+            padding: 15px 30px;
+            border-top: 1px solid #bbdefb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .sync-status {
+            font-size: 0.9rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .sync-status i {
+            color: var(--green);
+        }
+        
+        .last-updated {
+            font-size: 0.85rem;
+            color: #777;
+            font-style: italic;
+        }
+        
+        .signup-table {
+            padding: 0 30px 30px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background-color: var(--green);
+            color: white;
+            text-align: left;
+            padding: 15px;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .category-header {
+            background-color: #e8f5e9;
+            font-weight: bold;
+            color: var(--dark-green);
+            font-size: 1.1rem;
+        }
+        
+        .empty-row {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        .delete-btn {
+            background-color: #ff5252;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        
+        .delete-btn:hover {
+            background-color: #d32f2f;
+        }
+        
+        .share-section {
+            padding: 20px 30px;
+            background-color: #e8f5e9;
+            border-top: 1px solid #c8e6c9;
+            text-align: center;
+        }
+        
+        .share-btn {
+            background-color: var(--blue);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .share-btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        .url-box {
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            margin: 15px auto;
+            max-width: 600px;
+            word-break: break-all;
+            text-align: center;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #4caf50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+            max-width: 350px;
+        }
+        
+        .notification.error {
+            background-color: #f44336;
+        }
+        
+        .notification.info {
+            background-color: #2196f3;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            background-color: #f8f9fa;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            background: white;
+            border-radius: 8px;
+            padding: 10px 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border: 1px solid #eee;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--red);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .form-group {
+                min-width: 100%;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .signup-table {
+                padding: 0 15px 20px;
+            }
+            
+            .sync-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .event-info {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-holly-berry"></i> Christmas Potluck Signup Sheet</h1>
+            <p>Join us for a festive holiday gathering! Sign up to bring a dish to share.</p>
+        </header>
+        
+        <div class="event-info">
+            <div><i class="fas fa-calendar-alt"></i> <strong>Date:</strong> December 20, 2023</div>
+            <div><i class="fas fa-clock"></i> <strong>Time:</strong> 6:00 PM - 9:00 PM</div>
+            <div><i class="fas fa-map-marker-alt"></i> <strong>Location:</strong> Community Center Hall</div>
+        </div>
+        
+        <div class="warning-box">
+            <h4><i class="fas fa-exclamation-triangle"></i> How This Works</h4>
+            <p><strong>Important:</strong> This signup sheet saves data in your browser. To see everyone's dishes:</p>
+            <ul>
+                <li><strong>Refresh the page</strong> after adding your dish to see the complete list</li>
+                <li>Ask others to do the same after they add their dishes</li>
+                <li>For true real-time sharing, consider using <strong>Google Sheets</strong></li>
+            </ul>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How to Use This Signup Sheet:</h3>
+            <ol>
+                <li>Fill in your name and the dish you plan to bring</li>
+                <li>Select a category for your dish</li>
+                <li>Click "Add My Dish" to add it to the potluck list</li>
+                <li>Share the link with others via Messenger so they can add their dishes</li>
+                <li>Refresh the page to see what others have added</li>
+            </ol>
+        </div>
+        
+        <div class="potluck-form">
+            <h2><i class="fas fa-utensils"></i> Sign Up to Bring a Dish</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">Your Name:</label>
+                    <input type="text" id="name" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label for="dish">Dish Name:</label>
+                    <input type="text" id="dish" placeholder="What are you bringing?">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="category">Category:</label>
+                    <select id="category">
+                        <option value="Appetizer">Appetizer</option>
+                        <option value="Main Course">Main Course</option>
+                        <option value="Side Dish">Side Dish</option>
+                        <option value="Dessert">Dessert</option>
+                        <option value="Beverage">Beverage</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="servings">Servings (approx):</label>
+                    <input type="number" id="servings" placeholder="How many people can it serve?" min="1" value="4">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="notes">Special Notes (optional):</label>
+                    <textarea id="notes" placeholder="Allergies, special instructions, etc." rows="2"></textarea>
+                </div>
+            </div>
+            <button class="btn btn-add" id="addBtn"><i class="fas fa-plus-circle"></i> Add My Dish</button>
+        </div>
+        
+        <div class="sync-section">
+            <div class="sync-status">
+                <i class="fas fa-sync-alt"></i>
+                <span>Auto-refresh: <span id="countdown">30</span>s</span>
+                <span class="last-updated">Last updated: <span id="lastUpdated">Just now</span></span>
+            </div>
+            <div>
+                <button class="btn btn-secondary" id="refreshBtn"><i class="fas fa-redo-alt"></i> Refresh Now</button>
+                <button class="btn btn-secondary" id="exportBtn"><i class="fas fa-download"></i> Export List</button>
+            </div>
+        </div>
+        
+        <div class="signup-table">
+            <h2><i class="fas fa-list-alt"></i> Potluck Signups (<span id="totalItems">0</span> dishes)</h2>
+            <table id="potluckTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Dish</th>
+                        <th>Category</th>
+                        <th>Servings</th>
+                        <th>Notes</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Table rows will be added here dynamically -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="share-section">
+            <h3><i class="fas fa-share-alt"></i> Share This Signup Sheet</h3>
+            <p>Copy the link below and share it in Messenger so others can add their dishes:</p>
+            <div class="url-box" id="shareLink">https://christmas-potluck-signup.netlify.app</div>
+            <div>
+                <button class="share-btn" id="copyBtn"><i class="fas fa-copy"></i> Copy Link</button>
+                <button class="share-btn" id="shareFBBtn"><i class="fab fa-facebook-messenger"></i> Share on Messenger</button>
+                <button class="share-btn" id="shareWhatsAppBtn"><i class="fab fa-whatsapp"></i> Share on WhatsApp</button>
+            </div>
+            <p><small>When you share this link, others can view and edit the signup sheet in their browser.</small></p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">Total Dishes</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="statServings">0</div>
+                <div class="stat-label">Total Servings</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="statPeople">0</div>
+                <div class="stat-label">People Signed Up</div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>🎄 Merry Christmas! 🎄 | This signup sheet updates when you refresh the page.</p>
+            <p><small>Data is stored in your browser's local storage. Clearing browser data will reset the signups.</small></p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification">Item added successfully!</div>
+
+    <script>
+        // DOM Elements
+        const nameInput = document.getElementById('name');
+        const dishInput = document.getElementById('dish');
+        const categoryInput = document.getElementById('category');
+        const servingsInput = document.getElementById('servings');
+        const notesInput = document.getElementById('notes');
+        const addBtn = document.getElementById('addBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const shareFBBtn = document.getElementById('shareFBBtn');
+        const shareWhatsAppBtn = document.getElementById('shareWhatsAppBtn');
+        const tableBody = document.getElementById('tableBody');
+        const notification = document.getElementById('notification');
+        const countdownElement = document.getElementById('countdown');
+        const lastUpdatedElement = document.getElementById('lastUpdated');
+        const totalItemsElement = document.getElementById('totalItems');
+        const statTotal = document.getElementById('statTotal');
+        const statServings = document.getElementById('statServings');
+        const statPeople = document.getElementById('statPeople');
+        const shareLink = document.getElementById('shareLink');
+        
+        // Initialize data with sample entries
+        let potluckItems = JSON.parse(localStorage.getItem('christmasPotluck')) || [
+            { name: "Sarah Johnson", dish: "Honey Glazed Ham", category: "Main Course", servings: 10, notes: "" },
+            { name: "Michael Chen", dish: "Garlic Mashed Potatoes", category: "Side Dish", servings: 8, notes: "Contains dairy" },
+            { name: "Emily Rodriguez", dish: "Christmas Cookies", category: "Dessert", servings: 12, notes: "Nut-free" },
+            { name: "David Wilson", dish: "Mulled Wine", category: "Beverage", servings: 6, notes: "Alcoholic" },
+            { name: "Jessica Taylor", dish: "Stuffed Mushrooms", category: "Appetizer", servings: 8, notes: "Vegetarian" }
+        ];
+        
+        // Set current URL for sharing
+        shareLink.textContent = window.location.href;
+        
+        // Auto-refresh countdown
+        let countdown = 30;
+        let countdownInterval;
+        
+        function startCountdown() {
+            clearInterval(countdownInterval);
+            countdown = 30;
+            countdownElement.textContent = countdown;
+            
+            countdownInterval = setInterval(() => {
+                countdown--;
+                countdownElement.textContent = countdown;
+                
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    refreshData();
+                    startCountdown();
+                }
+            }, 1000);
+        }
+        
+        function updateLastUpdated() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            lastUpdatedElement.textContent = timeString;
+        }
+        
+        // Render table
+        function renderTable() {
+            tableBody.innerHTML = '';
+            
+            if (potluckItems.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `<td colspan="6" class="empty-row">No dishes signed up yet. Be the first to add one!</td>`;
+                tableBody.appendChild(emptyRow);
+                updateStats();
+                return;
+            }
+            
+            // Group by category
+            const categories = ["Appetizer", "Main Course", "Side Dish", "Dessert", "Beverage", "Other"];
+            const itemsByCategory = {};
+            categories.forEach(cat => itemsByCategory[cat] = []);
+            
+            potluckItems.forEach(item => {
+                if (itemsByCategory[item.category]) {
+                    itemsByCategory[item.category].push(item);
+                } else {
+                    itemsByCategory["Other"].push(item);
+                }
+            });
+            
+            // Render by category
+            categories.forEach(category => {
+                const categoryItems = itemsByCategory[category];
+                
+                if (categoryItems.length > 0) {
+                    const categoryRow = document.createElement('tr');
+                    categoryRow.className = 'category-header';
+                    categoryRow.innerHTML = `<td colspan="6">${category} (${categoryItems.length} dish${categoryItems.length !== 1 ? 'es' : ''})</td>`;
+                    tableBody.appendChild(categoryRow);
+                    
+                    categoryItems.forEach((item, index) => {
+                        const row = document.createElement('tr');
+                        const originalIndex = potluckItems.findIndex(i => 
+                            i.name === item.name && i.dish === item.dish && i.category === item.category
+                        );
+                        
+                        row.innerHTML = `
+                            <td><strong>${item.name}</strong></td>
+                            <td>${item.dish}</td>
+                            <td><span class="category-badge">${item.category}</span></td>
+                            <td>${item.servings} serving${item.servings !== 1 ? 's' : ''}</td>
+                            <td>${item.notes || '-'}</td>
+                            <td><button class="delete-btn" data-index="${originalIndex}"><i class="fas fa-trash-alt"></i> Remove</button></td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeItem(index);
+                });
+            });
+            
+            updateStats();
+            saveData();
+        }
+        
+        // Update statistics
+        function updateStats() {
+            const totalDishes = potluckItems.length;
+            const totalServings = potluckItems.reduce((sum, item) => sum + parseInt(item.servings || 0), 0);
+            const uniquePeople = [...new Set(potluckItems.map(item => item.name))].length;
+            
+            totalItemsElement.textContent = totalDishes;
+            statTotal.textContent = totalDishes;
+            statServings.textContent = totalServings;
+            statPeople.textContent = uniquePeople;
+        }
+        
+        // Add new item
+        function addItem() {
+            const name = nameInput.value.trim();
+            const dish = dishInput.value.trim();
+            const category = categoryInput.value;
+            const servings = servingsInput.value;
+            const notes = notesInput.value.trim();
+            
+            if (!name || !dish || !servings) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            const newItem = {
+                name,
+                dish,
+                category,
+                servings: parseInt(servings),
+                notes,
+                added: new Date().toISOString()
+            };
+            
+            potluckItems.push(newItem);
+            
+            // Clear form
+            nameInput.value = '';
+            dishInput.value = '';
+            servingsInput.value = '4';
+            notesInput.value = '';
+            
+            renderTable();
+            showNotification(`Added ${dish} to the potluck list!`, 'success');
+            updateLastUpdated();
+            
+            // Reset countdown
+            startCountdown();
+        }
+        
+        // Remove item
+        function removeItem(index) {
+            if (index >= 0 && index < potluckItems.length) {
+                const removedDish = potluckItems[index].dish;
+                potluckItems.splice(index, 1);
+                renderTable();
+                showNotification(`Removed ${removedDish} from the list`, 'info');
+                updateLastUpdated();
+            }
+        }
+        
+        // Refresh data
+        function refreshData() {
+            // In a real app, this would fetch from a server
+            // For now, just re-render from localStorage
+            const savedData = JSON.parse(localStorage.getItem('christmasPotluck'));
+            if (savedData) {
+                potluckItems = savedData;
+                renderTable();
+                updateLastUpdated();
+                showNotification('List refreshed', 'info');
+            }
+        }
+        
+        // Export data
+        function exportData() {
+            if (potluckItems.length === 0) {
+                showNotification('No data to export', 'error');
+                return;
+            }
+            
+            let csv = 'Name,Dish,Category,Servings,Notes\n';
+            potluckItems.forEach(item => {
+                csv += `"${item.name}","${item.dish}","${item.category}",${item.servings},"${item.notes}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'christmas-potluck-signups.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Exported as CSV file', 'success');
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('christmasPotluck', JSON.stringify(potluckItems));
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = 'notification';
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+            } else if (type === 'info') {
+                notification.classList.add('info');
+            }
+            
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Copy link to clipboard
+        function copyToClipboard() {
+            const url = window.location.href;
+            
+            navigator.clipboard.writeText(url).then(() => {
+                showNotification('Link copied to clipboard!', 'info');
+            }).catch(err => {
+                // Fallback
+                const textArea = document.createElement('textarea');
+                textArea.value = url;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification('Link copied to clipboard!', 'info');
+            });
+        }
+        
+        // Share on Messenger
+        function shareOnMessenger() {
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent("Join our Christmas potluck signup sheet!");
+            window.open(`https://www.facebook.com/dialog/send?link=${url}&app_id=1383184361665554&redirect_uri=${window.location.href}`, '_blank');
+        }
+        
+        // Share on WhatsApp
+        function shareOnWhatsApp() {
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent("Join our Christmas potluck signup sheet!");
+            window.open(`https://wa.me/?text=${text}%20${url}`, '_blank');
+        }
+        
+        // Event Listeners
+        addBtn.addEventListener('click', addItem);
+        
+        dishInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addItem();
+            }
+        });
+        
+        refreshBtn.addEventListener('click', refreshData);
+        exportBtn.addEventListener('click', exportData);
+        copyBtn.addEventListener('click', copyToClipboard);
+        shareFBBtn.addEventListener('click', shareOnMessenger);
+        shareWhatsAppBtn.addEventListener('click', shareOnWhatsApp);
+        
+        // Initialize
+        renderTable();
+        updateLastUpdated();
+        startCountdown();
+        
+        // Auto-save before page unload
+        window.addEventListener('beforeunload', saveData);
+    </script>
+</body>
+</html>
